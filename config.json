@@ -1,0 +1,11 @@
+{
+  "interval_seconds": 60,
+  "notify": {
+    "macos": false,
+    "sound": "Glass",
+    "telegram": true,
+    "bark_url": "",
+    "wecom_webhook": ""
+  },
+  "products": []
+}

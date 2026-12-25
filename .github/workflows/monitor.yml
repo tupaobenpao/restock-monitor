@@ -1,0 +1,58 @@
+name: restock-monitor
+
+on:
+  schedule:
+    # 每 5 分钟查一次（GitHub 定时任务最小粒度，实际可能有几十秒到几分钟延迟）
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+    inputs:
+      test_notify:
+        description: "只发一条测试 Telegram 消息，不查库存"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: restock-monitor
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Test Telegram notify
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.test_notify }}
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python3 monitor.py --test-notify
+
+      - name: Check stock
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.test_notify) }}
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python3 monitor.py --once
+
+      - name: Save state
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.test_notify) }}
+        run: |
+          git config user.name "restock-bot"
+          git config user.email "restock-bot@users.noreply.github.com"
+          git add state.json 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "state 没变化，不提交"
+          else
+            git commit -m "chore: update stock state [skip ci]"
+            git pull --rebase --autostash || true
+            git push
+          fi
