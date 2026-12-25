@@ -1,0 +1,23 @@
+name: worker-setup
+
+# 手动触发：从 GitHub 的海外服务器调用 Cloudflare Worker 的 /setup（绑定 Telegram webhook）
+on:
+  workflow_dispatch:
+    inputs:
+      path:
+        description: "要请求的路径（默认 /setup）"
+        default: "/setup"
+
+jobs:
+  call:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Call Worker
+        env:
+          WORKER_KEY: ${{ secrets.WORKER_KEY }}
+          PATH_IN: ${{ inputs.path }}
+        run: |
+          URL="https://restock-monitor.tupao-restock.workers.dev${PATH_IN}?key=${WORKER_KEY}"
+          echo "GET worker..."
+          curl -sS -m 45 -w "\nHTTP %{http_code}\n" "$URL" | head -c 2000
