@@ -187,6 +187,10 @@ def variant_matches(v, item):
     item["exclude"] 里的关键词出现任意一个就跳过。
     关键词不区分大小写。列表为空 = 不过滤（该商品所有 SKU 都看）。
     """
+    # 指定 variant_ids（在 Telegram 里点按钮选的）：只盯名单里的 SKU
+    vids = item.get("variant_ids") or []
+    if vids and (v.get("id") or "") not in vids:
+        return False
     hay = " ".join([v.get("title", "")] + v.get("options", [])).lower()
     only = [str(k).lower() for k in (item.get("only") or []) if k]
     exclude = [str(k).lower() for k in (item.get("exclude") or []) if k]
