@@ -1,4 +1,24 @@
 {
-  "products": {},
-  "updated_at": "2026-12-25 21:27:26"
+  "products": {
+    "b50op335": {
+      "title": "【予約】くみゃちゃんのSweet Heart Check柄 ワンピース＆カチューシャセット",
+      "url": "https://store.babyssb.co.jp/products/b50op335",
+      "variants": {
+        "gid://shopify/ProductVariant/68620559908957": {
+          "title": "エンジ Red",
+          "available": false,
+          "amount": 53000,
+          "currency": "JPY"
+        },
+        "gid://shopify/ProductVariant/68620559941725": {
+          "title": "黒 Black",
+          "available": false,
+          "amount": 53000,
+          "currency": "JPY"
+        }
+      },
+      "checked_at": "2026-12-25 14:19:27"
+    }
+  },
+  "updated_at": "2026-12-25 14:19:27"
 }
