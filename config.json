@@ -7,5 +7,12 @@
     "bark_url": "",
     "wecom_webhook": ""
   },
-  "products": []
+  "products": [
+    {
+      "url": "https://store.babyssb.co.jp/products/b50op335",
+      "note": "",
+      "only": [],
+      "exclude": []
+    }
+  ]
 }
